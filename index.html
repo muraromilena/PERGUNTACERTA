@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pergunta Certa — IA para Jornalistas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================
+   VARIÁVEIS E RESET
+   ========================================= */
+:root {
+  --red:        #8B1A1A;
+  --red-light:  #B22222;
+  --red-deep:   #5C0F0F;
+  --white:      #FAFAF8;
+  --off-white:  #F0EDEA;
+  --gray-100:   #E8E4E0;
+  --gray-200:   #D0CAC4;
+  --gray-400:   #9A9290;
+  --gray-600:   #5A5654;
+  --gray-800:   #2E2C2A;
+  --black:      #181614;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.12);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.14);
+  --shadow-lg:  0 12px 40px rgba(0,0,0,.18);
+  --radius:     10px;
+  --transition: .22s cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--off-white);
+  color: var(--gray-800);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* =========================================
+   UTILITÁRIOS
+   ========================================= */
+.hidden { display: none !important; }
+
+.fade-in {
+  animation: fadeIn .4s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .4; }
+}
+
+/* =========================================
+   TELA DE LOGIN / CADASTRO
+   ========================================= */
+#auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--black);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Textura de fundo */
+#auth-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 80%, rgba(139,26,26,.35) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 20%, rgba(92,15,15,.25) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+/* Grade decorativa */
+#auth-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(139,26,26,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139,26,26,.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  background: var(--gray-800);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  padding: 48px 44px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+  animation: fadeIn .5s ease;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.auth-logo .brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -.5px;
+  line-height: 1;
+}
+
+.auth-logo .brand span {
+  color: var(--red-light);
+}
+
+.auth-logo .tagline {
+  font-size: .78rem;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  margin-top: 6px;
+}
+
+/* Tabs de auth */
+.auth-tabs {
+  display: flex;
+  background: rgba(0,0,0,.3);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 9px;
+  text-align: center;
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--gray-400);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: var(--transition);
+  border: none;
+  background: transparent;
+}
+
+.auth-tab.active {
+  background: var(--red);
+  color: var(--white);
+}
+
+/* Formulários */
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+
+.field-group label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--gray-200);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.field-group input {
+  background: rgba(0,0,0,.3);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .92rem;
+  transition: var(--transition);
+  outline: none;
+}
+
+.field-group input:focus {
+  border-color: var(--red-light);
+  background: rgba(139,26,26,.1);
+  box-shadow: 0 0 0 3px rgba(178,34,34,.15);
+}
+
+.field-group input::placeholder { color: var(--gray-600); }
+
+.btn-auth {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 4px;
+  letter-spacing: .3px;
+}
+
+.btn-auth:hover {
+  background: var(--red-light);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(139,26,26,.4);
+}
+
+.auth-error {
+  background: rgba(139,26,26,.25);
+  border: 1px solid rgba(178,34,34,.4);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: .84rem;
+  color: #F08080;
+  display: none;
+}
+
+/* =========================================
+   LAYOUT PRINCIPAL
+   ========================================= */
+#app-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header */
+.app-header {
+  background: var(--black);
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -.3px;
+}
+
+.header-brand span { color: var(--red-light); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-user {
+  font-size: .83rem;
+  color: var(--gray-400);
+}
+
+.header-user strong { color: var(--white); font-weight: 500; }
+
+.btn-logout {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.15);
+  color: var(--gray-400);
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-logout:hover {
+  border-color: var(--red-light);
+  color: var(--red-light);
+}
+
+/* Conteúdo */
+.app-body {
+  display: flex;
+  flex: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 32px 24px;
+  gap: 28px;
+}
+
+/* =========================================
+   SIDEBAR — HISTÓRICO
+   ========================================= */
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: var(--gray-800);
+  margin-bottom: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-title .count-badge {
+  background: var(--red);
+  color: var(--white);
+  border-radius: 20px;
+  padding: 1px 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .72rem;
+  font-weight: 600;
+}
+
+.history-empty {
+  background: var(--white);
+  border: 1px dashed var(--gray-200);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--gray-400);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.history-list::-webkit-scrollbar { width: 4px; }
+.history-list::-webkit-scrollbar-track { background: transparent; }
+.history-list::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+
+.history-item {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+  animation: slideDown .3s ease;
+}
+
+.history-item:hover {
+  border-color: var(--red);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(2px);
+}
+
+.history-item-theme {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gray-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item-meta {
+  font-size: .75rem;
+  color: var(--gray-400);
+  margin-top: 3px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-del-history {
+  background: none;
+  border: none;
+  color: var(--gray-200);
+  cursor: pointer;
+  font-size: .85rem;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: var(--transition);
+  line-height: 1;
+}
+
+.btn-del-history:hover { color: var(--red); background: rgba(139,26,26,.08); }
+
+/* =========================================
+   PAINEL PRINCIPAL
+   ========================================= */
+.main-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Card de formulário */
+.form-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 14px;
+  padding: 32px 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--black);
+  margin-bottom: 6px;
+}
+
+.form-card-subtitle {
+  font-size: .84rem;
+  color: var(--gray-400);
+  margin-bottom: 28px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-grid .full { grid-column: 1 / -1; }
+
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+
+.form-field label {
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+.form-field input,
+.form-field textarea,
+.form-field select {
+  background: var(--off-white);
+  border: 1.5px solid var(--gray-100);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem;
+  color: var(--gray-800);
+  transition: var(--transition);
+  outline: none;
+  resize: none;
+}
+
+.form-field textarea { min-height: 88px; }
+
+.form-field input:focus,
+.form-field textarea:focus,
+.form-field select:focus {
+  border-color: var(--red);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(139,26,26,.08);
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder { color: var(--gray-200); }
+
+.form-field select { appearance: none; cursor: pointer; }
+
+.form-actions {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-generate {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 9px;
+  padding: 14px 32px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: .2px;
+}
+
+.btn-generate:hover {
+  background: var(--red-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(139,26,26,.35);
+}
+
+.btn-generate:active { transform: translateY(0); }
+
+.btn-generate .icon { font-size: 1rem; }
+
+.btn-clear {
+  background: transparent;
+  border: 1.5px solid var(--gray-100);
+  color: var(--gray-400);
+  border-radius: 9px;
+  padding: 13px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-clear:hover {
+  border-color: var(--gray-200);
+  color: var(--gray-600);
+}
+
+.field-error {
+  font-size: .75rem;
+  color: var(--red-light);
+  display: none;
+}
+
+.field-error.show { display: block; }
+
+/* =========================================
+   LOADING
+   ========================================= */
+.loading-state {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 14px;
+  padding: 40px;
+  text-align: center;
+  display: none;
+}
+
+.loading-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.loading-dots span {
+  width: 10px; height: 10px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: .2s; }
+.loading-dots span:nth-child(3) { animation-delay: .4s; }
+
+.loading-text {
+  font-size: .9rem;
+  color: var(--gray-400);
+}
+
+/* =========================================
+   RESULTADO
+   ========================================= */
+#result-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: 14px;
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+  display: none;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.result-meta { flex: 1; }
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(139,26,26,.08);
+  color: var(--red);
+  border: 1px solid rgba(139,26,26,.15);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.result-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.result-subtitle {
+  font-size: .83rem;
+  color: var(--gray-400);
+  margin-top: 4px;
+}
+
+.btn-copy-all {
+  background: var(--off-white);
+  border: 1.5px solid var(--gray-100);
+  color: var(--gray-600);
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-copy-all:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(139,26,26,.04);
+}
+
+/* Seções de resultado */
+.result-section {
+  margin-bottom: 28px;
+  animation: fadeIn .4s ease both;
+}
+
+.result-section:nth-child(2) { animation-delay: .05s; }
+.result-section:nth-child(3) { animation-delay: .1s; }
+.result-section:nth-child(4) { animation-delay: .15s; }
+.result-section:nth-child(5) { animation-delay: .2s; }
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.section-label .dot {
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.section-label h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+.section-label .count {
+  font-size: .75rem;
+  color: var(--gray-400);
+  background: var(--off-white);
+  border-radius: 12px;
+  padding: 2px 9px;
+}
+
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.question-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--off-white);
+  border-radius: 9px;
+  border-left: 3px solid var(--gray-200);
+  transition: var(--transition);
+}
+
+.question-item:hover {
+  border-left-color: var(--red);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.q-num {
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--red);
+  background: rgba(139,26,26,.08);
+  border-radius: 6px;
+  padding: 2px 8px;
+  height: fit-content;
+  flex-shrink: 0;
+  margin-top: 1px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.q-text {
+  font-size: .9rem;
+  color: var(--gray-800);
+  line-height: 1.55;
+}
+
+/* Ganchos */
+.hooks-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.hook-card {
+  background: var(--off-white);
+  border: 1px solid var(--gray-100);
+  border-radius: 9px;
+  padding: 16px;
+  transition: var(--transition);
+}
+
+.hook-card:hover {
+  border-color: var(--red);
+  box-shadow: var(--shadow-sm);
+}
+
+.hook-type {
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hook-type::before {
+  content: '';
+  display: inline-block;
+  width: 14px; height: 2px;
+  background: var(--red);
+  border-radius: 2px;
+}
+
+.hook-text {
+  font-size: .88rem;
+  color: var(--gray-800);
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.hook-card.full { grid-column: 1 / -1; }
+
+/* Divider */
+.result-divider {
+  height: 1px;
+  background: var(--gray-100);
+  margin: 8px 0 28px;
+}
+
+/* =========================================
+   RESPONSIVO
+   ========================================= */
+@media (max-width: 900px) {
+  .app-body { flex-direction: column; }
+  .sidebar { width: 100%; }
+  .history-list { max-height: 240px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .hooks-grid { grid-template-columns: 1fr; }
+  .hook-card.full { grid-column: unset; }
+}
+
+@media (max-width: 600px) {
+  .auth-card { padding: 32px 24px; margin: 16px; }
+  .form-card { padding: 24px 20px; }
+  #result-card { padding: 24px 20px; }
+  .app-header { padding: 0 16px; }
+  .app-body { padding: 20px 16px; }
+  .result-header { flex-direction: column; gap: 14px; }
+  .btn-copy-all { align-self: flex-start; }
+  .form-actions { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- =============================================
+     TELA DE AUTENTICAÇÃO
+     ============================================= -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand">Pergunta<span>Certa</span></div>
+      <div class="tagline">IA para Jornalistas</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Criar conta</button>
+    </div>
+
+    <!-- Mensagem de erro -->
+    <div class="auth-error" id="auth-error"></div>
+
+    <!-- Formulário Login -->
+    <form class="auth-form" id="form-login" onsubmit="handleLogin(event)">
+      <div class="field-group">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com" required>
+      </div>
+      <div class="field-group">
+        <label>Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-auth">Entrar</button>
+    </form>
+
+    <!-- Formulário Cadastro -->
+    <form class="auth-form hidden" id="form-register" onsubmit="handleRegister(event)">
+      <div class="field-group">
+        <label>Nome completo</label>
+        <input type="text" id="reg-name" placeholder="Seu nome" required>
+      </div>
+      <div class="field-group">
+        <label>E-mail</label>
+        <input type="email" id="reg-email" placeholder="seu@email.com" required>
+      </div>
+      <div class="field-group">
+        <label>Senha</label>
+        <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+      </div>
+      <button type="submit" class="btn-auth">Criar conta</button>
+    </form>
+  </div>
+</div>
+
+<!-- =============================================
+     TELA PRINCIPAL
+     ============================================= -->
+<div id="app-screen" class="hidden">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-brand">Pergunta<span>Certa</span></div>
+    <div class="header-right">
+      <div class="header-user">Olá, <strong id="user-name-display"></strong></div>
+      <button class="btn-logout" onclick="handleLogout()">Sair</button>
+    </div>
+  </header>
+
+  <!-- Corpo -->
+  <div class="app-body">
+
+    <!-- Sidebar com histórico -->
+    <aside class="sidebar">
+      <div class="sidebar-title">
+        Histórico
+        <span class="count-badge" id="history-count">0</span>
+      </div>
+      <div id="history-empty" class="history-empty">
+        Nenhuma entrevista gerada ainda.<br>Use o formulário para começar.
+      </div>
+      <div class="history-list hidden" id="history-list"></div>
+    </aside>
+
+    <!-- Painel Principal -->
+    <main class="main-panel">
+
+      <!-- Formulário -->
+      <div class="form-card">
+        <div class="form-card-title">Nova entrevista</div>
+        <div class="form-card-subtitle">Preencha os campos e gere suas perguntas estratégicas com IA</div>
+
+        <div class="form-grid">
+          <!-- Tema -->
+          <div class="form-field full">
+            <label>Tema da entrevista *</label>
+            <input type="text" id="f-tema" placeholder="Ex: Crise hídrica no Nordeste">
+            <span class="field-error" id="err-tema">Campo obrigatório</span>
+          </div>
+          <!-- Entrevistado -->
+          <div class="form-field">
+            <label>Nome do entrevistado *</label>
+            <input type="text" id="f-entrevistado" placeholder="Ex: Maria Silva">
+            <span class="field-error" id="err-entrevistado">Campo obrigatório</span>
+          </div>
+          <!-- Perfil -->
+          <div class="form-field">
+            <label>Perfil do entrevistado *</label>
+            <input type="text" id="f-perfil" placeholder="Ex: Secretária de Recursos Hídricos">
+            <span class="field-error" id="err-perfil">Campo obrigatório</span>
+          </div>
+          <!-- Contexto -->
+          <div class="form-field full">
+            <label>Contexto</label>
+            <textarea id="f-contexto" placeholder="Descreva o contexto, fatos relevantes, situação atual..."></textarea>
+          </div>
+          <!-- Objetivo -->
+          <div class="form-field">
+            <label>Objetivo editorial *</label>
+            <select id="f-objetivo">
+              <option value="">Selecione...</option>
+              <option value="informar">Informar</option>
+              <option value="investigar">Investigar</option>
+              <option value="emocionar">Emocionar</option>
+              <option value="engajamento">Gerar engajamento</option>
+            </select>
+            <span class="field-error" id="err-objetivo">Campo obrigatório</span>
+          </div>
+          <!-- Plataforma -->
+          <div class="form-field">
+            <label>Plataforma *</label>
+            <select id="f-plataforma">
+              <option value="">Selecione...</option>
+              <option value="tv">TV</option>
+              <option value="site">Site / Portal</option>
+              <option value="redes">Redes Sociais</option>
+            </select>
+            <span class="field-error" id="err-plataforma">Campo obrigatório</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-generate" onclick="generateQuestions()">
+            <span class="icon">✦</span> Gerar perguntas
+          </button>
+          <button class="btn-clear" onclick="clearForm()">Limpar</button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" id="loading-state">
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="loading-text" id="loading-text">Analisando perfil e contexto...</div>
+      </div>
+
+      <!-- Resultado -->
+      <div id="result-card">
+        <div class="result-header">
+          <div class="result-meta">
+            <div class="result-badge">✦ Resultado gerado</div>
+            <div class="result-title" id="res-title"></div>
+            <div class="result-subtitle" id="res-subtitle"></div>
+          </div>
+          <button class="btn-copy-all" onclick="copyAll()">📋 Copiar tudo</button>
+        </div>
+        <div id="result-content"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   UTILITÁRIOS DE ARMAZENAMENTO
+   ============================================================ */
+
+// Retorna todos os usuários cadastrados
+function getUsers() {
+  return JSON.parse(localStorage.getItem('pq_users') || '[]');
+}
+
+// Salva lista de usuários
+function saveUsers(users) {
+  localStorage.setItem('pq_users', JSON.stringify(users));
+}
+
+// Retorna usuário logado (ou null)
+function getCurrentUser() {
+  const data = localStorage.getItem('pq_current_user');
+  return data ? JSON.parse(data) : null;
+}
+
+// Salva sessão ativa
+function setCurrentUser(user) {
+  localStorage.setItem('pq_current_user', JSON.stringify(user));
+}
+
+// Retorna histórico do usuário atual
+function getHistory(email) {
+  return JSON.parse(localStorage.getItem('pq_hist_' + email) || '[]');
+}
+
+// Salva histórico do usuário atual
+function saveHistory(email, history) {
+  localStorage.setItem('pq_hist_' + email, JSON.stringify(history));
+}
+
+/* ============================================================
+   AUTENTICAÇÃO
+   ============================================================ */
+
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+  hideAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideAuthError() {
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('reg-password').value;
+
+  const users = getUsers();
+  if (users.find(u => u.email === email)) {
+    showAuthError('Este e-mail já está cadastrado.');
+    return;
+  }
+
+  const newUser = { name, email, password: pass };
+  users.push(newUser);
+  saveUsers(users);
+  setCurrentUser(newUser);
+  enterApp(newUser);
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-password').value;
+
+  const users = getUsers();
+  const user  = users.find(u => u.email === email && u.password === pass);
+
+  if (!user) {
+    showAuthError('E-mail ou senha incorretos.');
+    return;
+  }
+
+  setCurrentUser(user);
+  enterApp(user);
+}
+
+function handleLogout() {
+  localStorage.removeItem('pq_current_user');
+  document.getElementById('app-screen').classList.add('hidden');
+  document.getElementById('auth-screen').classList.remove('hidden');
+  document.getElementById('result-card').style.display = 'none';
+  document.getElementById('loading-state').style.display = 'none';
+  hideAuthError();
+}
+
+function enterApp(user) {
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-screen').classList.remove('hidden');
+  document.getElementById('user-name-display').textContent = user.name.split(' ')[0];
+  renderHistory();
+}
+
+/* ============================================================
+   HISTÓRICO
+   ============================================================ */
+
+function renderHistory() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const history = getHistory(user.email);
+  const listEl  = document.getElementById('history-list');
+  const emptyEl = document.getElementById('history-empty');
+  const countEl = document.getElementById('history-count');
+
+  countEl.textContent = history.length;
+
+  if (history.length === 0) {
+    listEl.classList.add('hidden');
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  listEl.classList.remove('hidden');
+  emptyEl.style.display = 'none';
+
+  listEl.innerHTML = '';
+  // Mostra mais recentes primeiro
+  [...history].reverse().forEach((item, idx) => {
+    const realIdx = history.length - 1 - idx;
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.innerHTML = `
+      <div class="history-item-theme">${escapeHtml(item.tema)}</div>
+      <div class="history-item-meta">
+        <span>${escapeHtml(item.entrevistado)} · ${item.data}</span>
+        <button class="btn-del-history" onclick="deleteHistory(${realIdx}, event)" title="Excluir">✕</button>
+      </div>`;
+    div.addEventListener('click', () => viewHistory(realIdx));
+    listEl.appendChild(div);
+  });
+}
+
+function deleteHistory(idx, event) {
+  event.stopPropagation();
+  const user = getCurrentUser();
+  const history = getHistory(user.email);
+  history.splice(idx, 1);
+  saveHistory(user.email, history);
+  renderHistory();
+  // Se o item exibido foi deletado, esconde o resultado
+  document.getElementById('result-card').style.display = 'none';
+}
+
+function viewHistory(idx) {
+  const user = getCurrentUser();
+  const history = getHistory(user.email);
+  const item = history[idx];
+  if (!item) return;
+
+  // Preenche metadados
+  document.getElementById('res-title').textContent = item.tema;
+  document.getElementById('res-subtitle').textContent =
+    `${item.entrevistado} · ${item.perfil} · ${item.objetivo} · ${item.plataforma} · ${item.data}`;
+
+  // Renderiza HTML salvo
+  document.getElementById('result-content').innerHTML = item.html;
+  const card = document.getElementById('result-card');
+  card.style.display = 'block';
+  card.classList.add('fade-in');
+  setTimeout(() => card.classList.remove('fade-in'), 500);
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ============================================================
+   FORMULÁRIO
+   ============================================================ */
+
+function clearForm() {
+  ['f-tema','f-entrevistado','f-perfil','f-contexto'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-objetivo').value = '';
+  document.getElementById('f-plataforma').value = '';
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+  document.getElementById('result-card').style.display = 'none';
+}
+
+function validateForm() {
+  const fields = [
+    { id: 'f-tema',         errId: 'err-tema' },
+    { id: 'f-entrevistado', errId: 'err-entrevistado' },
+    { id: 'f-perfil',       errId: 'err-perfil' },
+    { id: 'f-objetivo',     errId: 'err-objetivo' },
+    { id: 'f-plataforma',   errId: 'err-plataforma' },
+  ];
+  let valid = true;
+  fields.forEach(({ id, errId }) => {
+    const val = document.getElementById(id).value.trim();
+    const err = document.getElementById(errId);
+    if (!val) { err.classList.add('show'); valid = false; }
+    else        err.classList.remove('show');
+  });
+  return valid;
+}
+
+/* ============================================================
+   GERAÇÃO DE PERGUNTAS (SIMULADA COM JS)
+   ============================================================ */
+
+async function generateQuestions() {
+  if (!validateForm()) return;
+
+  const tema         = document.getElementById('f-tema').value.trim();
+  const entrevistado = document.getElementById('f-entrevistado').value.trim();
+  const perfil       = document.getElementById('f-perfil').value.trim();
+  const contexto     = document.getElementById('f-contexto').value.trim();
+  const objetivo     = document.getElementById('f-objetivo').value;
+  const plataforma   = document.getElementById('f-plataforma').value;
+
+  // Mostrar loading
+  const loadingEl = document.getElementById('loading-state');
+  const resultEl  = document.getElementById('result-card');
+  loadingEl.style.display = 'block';
+  resultEl.style.display  = 'none';
+
+  const loadingMsgs = [
+    'Analisando perfil e contexto...',
+    'Identificando ângulos estratégicos...',
+    'Elaborando perguntas aprofundadas...',
+    'Criando ganchos editoriais...',
+  ];
+
+  let msgIdx = 0;
+  const interval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMsgs.length;
+    document.getElementById('loading-text').textContent = loadingMsgs[msgIdx];
+  }, 700);
+
+  // Simula delay de "processamento"
+  await sleep(2400);
+  clearInterval(interval);
+  loadingEl.style.display = 'none';
+
+  // Gera conteúdo
+  const data = buildQuestions({ tema, entrevistado, perfil, contexto, objetivo, plataforma });
+
+  // Renderiza resultado
+  document.getElementById('res-title').textContent = tema;
+  document.getElementById('res-subtitle').textContent =
+    `${entrevistado} (${perfil}) · ${labelObj(objetivo)} · ${labelPlatf(plataforma)}`;
+
+  const html = renderResultHtml(data, { tema, entrevistado, perfil, objetivo, plataforma });
+  document.getElementById('result-content').innerHTML = html;
+
+  resultEl.style.display = 'block';
+  resultEl.classList.add('fade-in');
+  setTimeout(() => resultEl.classList.remove('fade-in'), 600);
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Salva no histórico
+  const now  = new Date();
+  const data_str = now.toLocaleDateString('pt-BR') + ' ' + now.toHours();
+  const user = getCurrentUser();
+  const history = getHistory(user.email);
+  history.push({
+    tema, entrevistado, perfil, objetivo, plataforma,
+    data: now.toLocaleDateString('pt-BR'),
+    html,
+  });
+  saveHistory(user.email, history);
+  renderHistory();
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+Date.prototype.toHours = function() {
+  return this.getHours().toString().padStart(2,'0') + ':' +
+         this.getMinutes().toString().padStart(2,'0');
+};
+
+function labelObj(v) {
+  const m = { informar:'Informar', investigar:'Investigar', emocionar:'Emocionar', engajamento:'Engajamento' };
+  return m[v] || v;
+}
+function labelPlatf(v) {
+  const m = { tv:'TV', site:'Site / Portal', redes:'Redes Sociais' };
+  return m[v] || v;
+}
+
+/* ============================================================
+   MOTOR DE GERAÇÃO DE PERGUNTAS
+   ============================================================ */
+
+function buildQuestions({ tema, entrevistado, perfil, contexto, objetivo, plataforma }) {
+  const nome = firstName(entrevistado);
+
+  // --- BÁSICAS (5W1H) ---
+  const basicas = [
+    `Quem mais é afetado diretamente por ${tema}?`,
+    `O que exatamente aconteceu com ${tema} e quais são os fatos concretos?`,
+    `Quando essa situação começou a se desenvolver de forma mais crítica?`,
+    `Onde os efeitos de ${tema} são mais sentidos pela população?`,
+    `Por que ${nome} e a ${perfil} estão tomando as medidas atuais em relação a ${tema}?`,
+    `Como as decisões tomadas sobre ${tema} foram definidas e por quem?`,
+  ];
+
+  // --- APROFUNDADAS (contexto, impacto, consequências) ---
+  const aprofundadas = buildDeep(tema, nome, perfil, contexto, objetivo);
+
+  // --- DIFERENCIADAS (emocionais, reflexivas, inesperadas) ---
+  const diferenciadas = buildDiff(tema, nome, perfil, objetivo, plataforma);
+
+  // --- GANCHOS ---
+  const ganchos = buildHooks(tema, nome, perfil, objetivo, plataforma, contexto);
+
+  return { basicas, aprofundadas, diferenciadas, ganchos };
+}
+
+function buildDeep(tema, nome, perfil, contexto, objetivo) {
+  const base = [
+    `Qual é o impacto real e mensurável de ${tema} para as comunidades mais vulneráveis?`,
+    `Quais dados ou evidências sustentam as decisões da ${perfil} frente a ${tema}?`,
+    `Que consequências de longo prazo podem surgir se ${tema} não for resolvido adequadamente?`,
+    `Existe precedente histórico semelhante a ${tema}? O que ele nos ensina?`,
+    `Quais interesses políticos ou econômicos podem estar influenciando as respostas a ${tema}?`,
+    `Como o senhor/a senhora avalia a eficácia das medidas adotadas até agora sobre ${tema}?`,
+  ];
+
+  if (objetivo === 'investigar') {
+    base.push(`Existem documentos ou dados que o público ainda não teve acesso sobre ${tema}?`);
+    base.push(`Por que certas decisões sobre ${tema} foram tomadas sem consulta pública?`);
+  }
+
+  if (objetivo === 'informar') {
+    base.push(`Como o cidadão comum pode acessar informações sobre ${tema} de forma transparente?`);
+  }
+
+  if (contexto) {
+    base.push(`Considerando que "${contexto.substring(0,80)}...", como ${nome} responde às críticas?`);
+  }
+
+  return base.slice(0, 6);
+}
+
+function buildDiff(tema, nome, perfil, objetivo, plataforma) {
+  const pool = [
+    `Se o senhor/a senhora pudesse mudar uma única decisão sobre ${tema}, qual seria e por quê?`,
+    `O que o senhor/a senhora diria para alguém que perdeu tudo por causa de ${tema}?`,
+    `Daqui a 10 anos, como ${nome} gostaria de ser lembrado/a pela forma como tratou ${tema}?`,
+    `Existe algo sobre ${tema} que o público não entende e que precisa urgentemente entender?`,
+    `O que mantém o senhor/a senhora acordado à noite quando pensa em ${tema}?`,
+    `Se um familiar seu fosse diretamente afetado por ${tema}, o que o senhor/a senhora faria diferente?`,
+    `Qual é a pergunta que ninguém tem coragem de fazer sobre ${tema}, mas deveria?`,
+    `Em uma palavra: como o senhor/a senhora definiria a situação atual de ${tema}?`,
+  ];
+
+  if (plataforma === 'redes') {
+    pool.push(`Se tivesse 30 segundos para falar com os jovens sobre ${tema}, o que diria?`);
+  }
+
+  if (plataforma === 'tv') {
+    pool.push(`O que o senhor/a senhora quer que as pessoas levem para casa após assistir a esta entrevista?`);
+  }
+
+  if (objetivo === 'emocionar') {
+    pool.push(`Há um momento específico em que ${nome} sentiu o peso humano de ${tema}? Pode compartilhar?`);
+  }
+
+  return shuffleArray(pool).slice(0, 5);
+}
+
+function buildHooks(tema, nome, perfil, objetivo, plataforma, contexto) {
+  const titulos = [
+    `"${tema}: ${nome} revela os bastidores de uma crise sem precedentes"`,
+    `"O que ninguém te contou sobre ${tema} — e que muda tudo"`,
+    `"Entrevista exclusiva: ${nome} fala sobre ${tema} pela primeira vez"`,
+  ];
+
+  const destaques = [
+    `"${nome} admite que a situação de ${tema} é mais grave do que parece"`,
+    `"A solução para ${tema} existe — mas há quem não queira que funcione"`,
+  ];
+
+  let cortes = [];
+  if (plataforma === 'tv' || plataforma === 'redes') {
+    cortes = [
+      `Corte: A resposta de ${nome} quando perguntado sobre as vítimas de ${tema} — emoção genuína em 40 segundos`,
+      `Corte: O momento em que ${nome} hesita antes de responder sobre dados de ${tema} — este silêncio diz mais que as palavras`,
+    ];
+  } else {
+    cortes = [
+      `Trecho de destaque: "Não podemos continuar tratando ${tema} como se fosse problema de outra geração"`,
+      `Trecho de destaque: A confissão de ${nome} sobre as limitações reais enfrentadas pela ${perfil}`,
+    ];
+  }
+
+  return { titulos, destaques, cortes };
+}
+
+/* ============================================================
+   RENDERIZAÇÃO DO HTML DO RESULTADO
+   ============================================================ */
+
+function renderResultHtml(data, { tema, entrevistado, perfil, objetivo, plataforma }) {
+  const { basicas, aprofundadas, diferenciadas, ganchos } = data;
+
+  return `
+    <div class="result-section">
+      <div class="section-label">
+        <div class="dot"></div>
+        <h3>Perguntas básicas</h3>
+        <span class="count">${basicas.length} perguntas</span>
+      </div>
+      <div class="questions-list">
+        ${basicas.map((q,i) => `
+          <div class="question-item">
+            <span class="q-num">B${i+1}</span>
+            <span class="q-text">${escapeHtml(q)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result-divider"></div>
+
+    <div class="result-section">
+      <div class="section-label">
+        <div class="dot"></div>
+        <h3>Perguntas aprofundadas</h3>
+        <span class="count">${aprofundadas.length} perguntas</span>
+      </div>
+      <div class="questions-list">
+        ${aprofundadas.map((q,i) => `
+          <div class="question-item">
+            <span class="q-num">A${i+1}</span>
+            <span class="q-text">${escapeHtml(q)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result-divider"></div>
+
+    <div class="result-section">
+      <div class="section-label">
+        <div class="dot"></div>
+        <h3>Perguntas diferenciadas</h3>
+        <span class="count">${diferenciadas.length} perguntas</span>
+      </div>
+      <div class="questions-list">
+        ${diferenciadas.map((q,i) => `
+          <div class="question-item">
+            <span class="q-num">D${i+1}</span>
+            <span class="q-text">${escapeHtml(q)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result-divider"></div>
+
+    <div class="result-section">
+      <div class="section-label">
+        <div class="dot"></div>
+        <h3>Ganchos editoriais</h3>
+        <span class="count">7 ganchos</span>
+      </div>
+      <div class="hooks-grid">
+        ${ganchos.titulos.map((t,i) => `
+          <div class="hook-card ${i===2?'full':''}">
+            <div class="hook-type">Título ${i+1}</div>
+            <div class="hook-text">${escapeHtml(t)}</div>
+          </div>`).join('')}
+        ${ganchos.destaques.map((d,i) => `
+          <div class="hook-card">
+            <div class="hook-type">Destaque ${i+1}</div>
+            <div class="hook-text">${escapeHtml(d)}</div>
+          </div>`).join('')}
+        ${ganchos.cortes.map((c,i) => `
+          <div class="hook-card full">
+            <div class="hook-type">Corte de vídeo ${i+1}</div>
+            <div class="hook-text">${escapeHtml(c)}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   COPIAR TUDO
+   ============================================================ */
+function copyAll() {
+  const content = document.getElementById('result-content');
+  const text = content.querySelectorAll('.q-text, .hook-text');
+  let out = document.getElementById('res-title').textContent + '\n\n';
+  content.querySelectorAll('.result-section').forEach(sec => {
+    const title = sec.querySelector('h3');
+    if (title) out += '=== ' + title.textContent.toUpperCase() + ' ===\n';
+    sec.querySelectorAll('.question-item').forEach(item => {
+      const num = item.querySelector('.q-num').textContent;
+      const txt = item.querySelector('.q-text').textContent;
+      out += num + ' ' + txt + '\n';
+    });
+    sec.querySelectorAll('.hook-card').forEach(card => {
+      const type = card.querySelector('.hook-type').textContent;
+      const txt  = card.querySelector('.hook-text').textContent;
+      out += '• [' + type + '] ' + txt + '\n';
+    });
+    out += '\n';
+  });
+
+  navigator.clipboard.writeText(out).then(() => {
+    const btn = document.querySelector('.btn-copy-all');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function firstName(fullName) {
+  return fullName.split(' ')[0];
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ============================================================
+   INICIALIZAÇÃO
+   ============================================================ */
+(function init() {
+  const user = getCurrentUser();
+  if (user) {
+    enterApp(user);
+  }
+})();
+</script>
+</body>
+</html>
